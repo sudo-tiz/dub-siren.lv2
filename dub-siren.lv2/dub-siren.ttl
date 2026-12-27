@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: GPL-3.0-only
+@prefix atom:  <http://lv2plug.in/ns/ext/atom#> .
+@prefix doap:  <http://usefulinc.com/ns/doap#> .
+@prefix lv2:   <http://lv2plug.in/ns/lv2core#> .
+@prefix midi:  <http://lv2plug.in/ns/ext/midi#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix units: <http://lv2plug.in/ns/extensions/units#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix urid:  <http://lv2plug.in/ns/ext/urid#> .
+
+<urn:dub-siren:plugin>
+    a lv2:InstrumentPlugin ;
+    doap:name "Dub Siren" ;
+    doap:license <https://www.gnu.org/licenses/gpl-3.0.html> ;
+    lv2:requiredFeature urid:map ;
+    lv2:port
+        [ a atom:AtomPort, lv2:InputPort ;
+          atom:bufferType atom:Sequence ;
+          atom:supports midi:MidiEvent ;
+          lv2:index 0 ; lv2:symbol "midi_in" ; lv2:name "MIDI In" ],
+        [ a lv2:AudioPort, lv2:OutputPort ;
+          lv2:index 1 ; lv2:symbol "out" ; lv2:name "Output" ],
+        [ a lv2:ControlPort, lv2:InputPort ;
+          lv2:index 2 ; lv2:symbol "rate" ; lv2:name "Sweep Rate" ;
+          lv2:default 0.45 ; lv2:minimum 0.05 ; lv2:maximum 8.0 ; units:unit units:hz ],
+        [ a lv2:ControlPort, lv2:InputPort ;
+          lv2:index 3 ; lv2:symbol "range" ; lv2:name "Sweep Range" ;
+          lv2:default 2.0 ; lv2:minimum 0.0 ; lv2:maximum 4.0 ],
+        [ a lv2:ControlPort, lv2:InputPort ;
+          lv2:index 4 ; lv2:symbol "waveform" ; lv2:name "Waveform" ;
+          lv2:default 0 ; lv2:minimum 0 ; lv2:maximum 2 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+          lv2:scalePoint [ rdfs:label "Sine" ; rdf:value 0 ],
+                        [ rdfs:label "Triangle" ; rdf:value 1 ],
+                        [ rdfs:label "Square" ; rdf:value 2 ] ],
+        [ a lv2:ControlPort, lv2:InputPort ;
+          lv2:index 5 ; lv2:symbol "attack" ; lv2:name "Attack" ;
+          lv2:default 0.005 ; lv2:minimum 0.001 ; lv2:maximum 2.0 ; units:unit units:s ],
+        [ a lv2:ControlPort, lv2:InputPort ;
+          lv2:index 6 ; lv2:symbol "release" ; lv2:name "Release" ;
+          lv2:default 0.18 ; lv2:minimum 0.005 ; lv2:maximum 5.0 ; units:unit units:s ],
+        [ a lv2:ControlPort, lv2:InputPort ;
+          lv2:index 7 ; lv2:symbol "delay" ; lv2:name "Echo Time" ;
+          lv2:default 0.32 ; lv2:minimum 0.03 ; lv2:maximum 1.5 ; units:unit units:s ],
+        [ a lv2:ControlPort, lv2:InputPort ;
+          lv2:index 8 ; lv2:symbol "feedback" ; lv2:name "Feedback" ;
+          lv2:default 0.48 ; lv2:minimum 0.0 ; lv2:maximum 0.92 ],
+        [ a lv2:ControlPort, lv2:InputPort ;
+          lv2:index 9 ; lv2:symbol "wet" ; lv2:name "Echo Mix" ;
+          lv2:default 0.35 ; lv2:minimum 0.0 ; lv2:maximum 1.0 ],
+        [ a lv2:ControlPort, lv2:InputPort ;
+          lv2:index 10 ; lv2:symbol "level" ; lv2:name "Level" ;
+          lv2:default 0.8 ; lv2:minimum 0.0 ; lv2:maximum 1.0 ] .
