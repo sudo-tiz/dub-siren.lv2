@@ -1,31 +1,31 @@
 # Dub Siren
 
-A monophonic LV2 instrument for dub siren sounds. Play it from a MIDI keyboard or sequencer and shape the siren with a cyclic pitch sweep and built-in echo.
-
-[Français](README.fr.md)
+Monophonic LV2 dub siren with MIDI, pitch sweep and built-in echo. [Français](README.fr.md)
 
 ## Install
 
-### From a release — recommended
-
-Download `dub-siren-lv2-linux-x86_64.tar.gz` from the project's GitHub Releases page, then install the bundle:
+Extract `dub-siren-lv2-linux-x86_64.tar.gz` from the project's GitHub Releases page:
 
 ```sh
 mkdir -p ~/.lv2
 tar -xzf dub-siren-lv2-linux-x86_64.tar.gz -C ~/.lv2
 ```
 
-### Build from source
-
-On Debian or Ubuntu, install the build dependencies and run:
+Or build from source on Debian/Ubuntu:
 
 ```sh
 sudo apt install build-essential pkg-config lv2-dev
 make install
 ```
 
+Rescan plugins and load Dub Siren on an instrument track.
+
 ## Use
 
-Rescan plugins in your DAW, load **Dub Siren** on an instrument track, and play MIDI notes. Adjust the sweep rate and range, waveform, attack/release, echo time, feedback, mix, and output level to shape the sound.
+- **Siren On** sounds continuously until switched off.
+- **Siren Trigger** sounds while active. Map it to a momentary MIDI button sending 1 on press and 0 on release. The host may display it as a switch.
+- MIDI notes play independently of these controls. Release and echo continue after deactivation.
 
-Licensed under GPL-3.0-only. See [LICENSE](LICENSE).
+The output can also feed a separate Dub Echo send.
+
+License: GPL-3.0-only. See [LICENSE](LICENSE).

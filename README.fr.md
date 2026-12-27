@@ -1,31 +1,31 @@
 # Dub Siren
 
-Instrument LV2 monophonique pour créer des sirènes dub. Joue-le au clavier MIDI ou depuis un séquenceur, puis façonne le son avec un balayage cyclique de hauteur et un écho intégré.
-
-[English](README.md)
+Sirène dub LV2 monophonique avec MIDI, balayage de hauteur et écho intégré. [English](README.md)
 
 ## Installation
 
-### Depuis une release — recommandé
-
-Télécharge `dub-siren-lv2-linux-x86_64.tar.gz` depuis la page GitHub Releases du projet, puis installe le bundle :
+Télécharger `dub-siren-lv2-linux-x86_64.tar.gz` depuis GitHub Releases, puis l’extraire :
 
 ```sh
 mkdir -p ~/.lv2
 tar -xzf dub-siren-lv2-linux-x86_64.tar.gz -C ~/.lv2
 ```
 
-### Depuis les sources
-
-Sous Debian ou Ubuntu, installe les dépendances puis lance :
+Ou compiler depuis les sources sous Debian/Ubuntu :
 
 ```sh
 sudo apt install build-essential pkg-config lv2-dev
 make install
 ```
 
+Actualiser les plugins et charger Dub Siren sur une piste instrument.
+
 ## Utilisation
 
-Rescanne les plugins dans ton DAW, charge **Dub Siren** sur une piste instrument et joue des notes MIDI. Ajuste la vitesse et la plage du balayage, la forme d’onde, l’attaque et le relâchement, le temps, le feedback et le mix de l’écho, ainsi que le niveau de sortie.
+- **Siren On** fait sonner la sirène jusqu’à sa désactivation.
+- **Siren Trigger** la fait sonner tant que la commande est active. L’associer à un bouton MIDI momentané qui envoie 1 à l’appui et 0 au relâchement. L’hôte peut l’afficher comme un interrupteur.
+- Les notes MIDI jouent indépendamment de ces commandes. Le relâchement et l’écho continuent après la désactivation.
 
-Sous licence GPL-3.0-only. Voir [LICENSE](LICENSE).
+La sortie peut aussi alimenter un envoi Dub Echo séparé.
+
+Licence : GPL-3.0-only. Voir [LICENSE](LICENSE).

@@ -25,7 +25,9 @@ enum {
   PORT_DELAY,
   PORT_FEEDBACK,
   PORT_WET,
-  PORT_LEVEL
+  PORT_LEVEL,
+  PORT_ENABLED,
+  PORT_TRIGGER
 };
 
 typedef struct {
@@ -40,6 +42,8 @@ typedef struct {
   const float* feedback;
   const float* wet;
   const float* level;
+  const float* enabled;
+  const float* trigger;
   float* delay_buffer;
   uint32_t delay_size;
   uint32_t delay_pos;
@@ -50,7 +54,17 @@ typedef struct {
   float envelope;
   float velocity;
   float note_hz;
+  float rate_smooth;
+  float range_smooth;
+  float feedback_smooth;
+  float wet_smooth;
+  float level_smooth;
+  float delay_samples;
+  float smooth_alpha;
   uint8_t note;
+  int midi_held;
+  int trigger_held;
+  int enabled_state;
   int held;
 } DubSiren;
 
@@ -99,22 +113,43 @@ oscillator(DubSiren* self, float frequency, int waveform)
   return sample;
 }
 
+static float
+read_delay(const DubSiren* self)
+{
+  const float delay = fminf((float)(self->delay_size - 2), fmaxf(1.0f, self->delay_samples));
+  float read_pos = (float)self->delay_pos - delay;
+  if (read_pos < 0.0f) {
+    read_pos += (float)self->delay_size;
+  }
+  const uint32_t index = (uint32_t)read_pos;
+  const uint32_t next = index + 1 == self->delay_size ? 0 : index + 1;
+  const float fraction = read_pos - (float)index;
+  return self->delay_buffer[index] + fraction * (self->delay_buffer[next] - self->delay_buffer[index]);
+}
+
 static void
 render(DubSiren* self, uint32_t start, uint32_t end,
        float rate, float range, int waveform, float attack, float release,
-       uint32_t delay_samples, float feedback, float wet, float level)
+       float delay_samples, float feedback, float wet, float level)
 {
   const float inv_rate = 1.0f / (float)self->sample_rate;
   const float attack_step = 1.0f / fmaxf(1.0f, attack * (float)self->sample_rate);
   const float release_step = 1.0f / fmaxf(1.0f, release * (float)self->sample_rate);
 
   for (uint32_t i = start; i < end; ++i) {
+    self->rate_smooth += self->smooth_alpha * (rate - self->rate_smooth);
+    self->range_smooth += self->smooth_alpha * (range - self->range_smooth);
+    self->feedback_smooth += self->smooth_alpha * (feedback - self->feedback_smooth);
+    self->wet_smooth += self->smooth_alpha * (wet - self->wet_smooth);
+    self->level_smooth += self->smooth_alpha * (level - self->level_smooth);
+    self->delay_samples += self->smooth_alpha * (delay_samples - self->delay_samples);
+
     const float sweep = 0.5f - 0.5f * cosf((float)(TWO_PI * self->lfo_phase));
-    const float frequency = fminf((float)(self->note_hz * exp2f(range * sweep)),
+    const float frequency = fminf((float)(self->note_hz * exp2f(self->range_smooth * sweep)),
                                   (float)(0.45 * self->sample_rate));
     const float osc = oscillator(self, frequency, waveform);
 
-    self->lfo_phase += rate * inv_rate;
+    self->lfo_phase += self->rate_smooth * inv_rate;
     if (self->lfo_phase >= 1.0f) {
       self->lfo_phase -= 1.0f;
     }
@@ -122,11 +157,11 @@ render(DubSiren* self, uint32_t start, uint32_t end,
                                 : fmaxf(0.0f, self->envelope - release_step);
 
     const float input = osc * self->envelope * self->velocity;
-    const uint32_t read_pos = (self->delay_pos + self->delay_size - delay_samples) % self->delay_size;
-    const float echo = self->delay_buffer[read_pos];
-    self->delay_buffer[self->delay_pos] = fmaxf(-4.0f, fminf(4.0f, input + echo * feedback));
-    self->delay_pos = (self->delay_pos + 1) % self->delay_size;
-    self->audio[i] = tanhf((input * (1.0f - wet) + echo * wet) * level);
+    const float echo = read_delay(self);
+    self->delay_buffer[self->delay_pos] = tanhf(input + echo * self->feedback_smooth);
+    self->delay_pos = self->delay_pos + 1 == self->delay_size ? 0 : self->delay_pos + 1;
+    self->audio[i] = (input * (1.0f - self->wet_smooth) + echo * self->wet_smooth)
+                     * self->level_smooth;
   }
 }
 
@@ -158,7 +193,14 @@ instantiate(const LV2_Descriptor* descriptor, double rate, const char* path,
   self->sample_rate = rate;
   self->note_hz = 440.0f;
   self->velocity = 1.0f;
-  self->delay_size = (uint32_t)ceil(rate * MAX_DELAY_SECONDS) + 1;
+  self->rate_smooth = 0.45f;
+  self->range_smooth = 2.0f;
+  self->feedback_smooth = 0.48f;
+  self->wet_smooth = 0.35f;
+  self->level_smooth = 0.8f;
+  self->delay_samples = 0.32f * (float)rate;
+  self->smooth_alpha = 1.0f - expf(-1.0f / (0.01f * (float)rate));
+  self->delay_size = (uint32_t)ceil(rate * MAX_DELAY_SECONDS) + 2;
   self->delay_buffer = (float*)calloc(self->delay_size, sizeof(float));
   self->midi_event = map->map(map->handle, LV2_MIDI__MidiEvent);
   if (!self->delay_buffer || !self->midi_event) {
@@ -185,6 +227,8 @@ connect_port(LV2_Handle instance, uint32_t port, void* data)
   case PORT_FEEDBACK: self->feedback = (const float*)data; break;
   case PORT_WET: self->wet = (const float*)data; break;
   case PORT_LEVEL: self->level = (const float*)data; break;
+  case PORT_ENABLED: self->enabled = (const float*)data; break;
+  case PORT_TRIGGER: self->trigger = (const float*)data; break;
   }
 }
 
@@ -197,7 +241,17 @@ activate(LV2_Handle instance)
   self->lfo_phase = 0.0f;
   self->osc_phase = 0.0f;
   self->envelope = 0.0f;
+  self->midi_held = 0;
+  self->trigger_held = 0;
+  self->enabled_state = 0;
   self->held = 0;
+  self->rate_smooth = control(self->rate, 0.45f, 0.05f, 8.0f);
+  self->range_smooth = control(self->range, 2.0f, 0.0f, 4.0f);
+  self->feedback_smooth = control(self->feedback, 0.48f, 0.0f, 0.92f);
+  self->wet_smooth = control(self->wet, 0.35f, 0.0f, 1.0f);
+  self->level_smooth = control(self->level, 0.8f, 0.0f, 1.0f);
+  self->delay_samples = control(self->delay, 0.32f, 0.03f, MAX_DELAY_SECONDS)
+                       * (float)self->sample_rate;
 }
 
 static void
@@ -213,12 +267,16 @@ note_event(DubSiren* self, const LV2_Atom_Event* event)
     self->note_hz = 440.0f * exp2f(((float)msg[1] - 69.0f) / 12.0f);
     self->velocity = (float)msg[2] / 127.0f;
     self->envelope = 0.0f;
-    self->held = 1;
+    self->midi_held = 1;
   } else if ((command == LV2_MIDI_MSG_NOTE_OFF ||
               (command == LV2_MIDI_MSG_NOTE_ON && msg[2] == 0)) &&
              msg[1] == self->note) {
-    self->held = 0;
+    self->midi_held = 0;
+    if (self->enabled_state || self->trigger_held) {
+      self->velocity = 1.0f;
+    }
   }
+  self->held = self->enabled_state || self->midi_held || self->trigger_held;
 }
 
 static void
@@ -235,11 +293,19 @@ run(LV2_Handle instance, uint32_t n_samples)
   const float attack = control(self->attack, 0.005f, 0.001f, 2.0f);
   const float release = control(self->release, 0.18f, 0.005f, 5.0f);
   const float delay_seconds = control(self->delay, 0.32f, 0.03f, MAX_DELAY_SECONDS);
-  const uint32_t delay_samples = (uint32_t)fminf(self->delay_size - 1,
-                                                 fmaxf(1.0f, delay_seconds * (float)self->sample_rate));
+  const float delay_samples = delay_seconds * (float)self->sample_rate;
   const float feedback = control(self->feedback, 0.48f, 0.0f, 0.92f);
   const float wet = control(self->wet, 0.35f, 0.0f, 1.0f);
   const float level = control(self->level, 0.8f, 0.0f, 1.0f);
+  const bool enabled = control(self->enabled, 0.0f, 0.0f, 1.0f) >= 0.5f;
+  const bool trigger = control(self->trigger, 0.0f, 0.0f, 1.0f) >= 0.5f;
+  if (!self->midi_held && ((enabled && !self->enabled_state) ||
+                           (trigger && !self->trigger_held))) {
+    self->velocity = 1.0f;
+  }
+  self->enabled_state = enabled;
+  self->trigger_held = trigger;
+  self->held = enabled || trigger || self->midi_held;
   uint32_t cursor = 0;
 
   if (self->midi && self->midi->atom.size >= sizeof(LV2_Atom_Sequence_Body)) {

@@ -4,7 +4,7 @@ CFLAGS ?= -O2 -Wall -Wextra -Wpedantic
 LV2DIR ?= $(HOME)/.lv2
 BUNDLE = build/dub-siren.lv2
 
-.PHONY: all install clean
+.PHONY: all check install clean
 all: $(BUNDLE)/dub_siren.so $(BUNDLE)/manifest.ttl $(BUNDLE)/dub-siren.ttl $(BUNDLE)/LICENSE
 
 $(BUNDLE):
@@ -21,6 +21,15 @@ $(BUNDLE)/dub-siren.ttl: dub-siren.lv2/dub-siren.ttl | $(BUNDLE)
 
 $(BUNDLE)/LICENSE: LICENSE | $(BUNDLE)
 	cp $< $@
+
+build/smoke: tests/smoke.c src/dub_siren.c | build
+	$(CC) $(CFLAGS) -std=c11 $(shell pkg-config --cflags lv2) $< -o $@ -lm
+
+build:
+	mkdir -p $@
+
+check: all build/smoke
+	./build/smoke
 
 install: all
 	install -d $(DESTDIR)$(LV2DIR)
