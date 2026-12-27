@@ -1,8 +1,10 @@
+[English](README.md)
+
 # Dub Siren
 
-![Dub Siren dans Carla](dub-siren_in_carla.png)
+Sirène dub LV2 monophonique avec MIDI, balayage de hauteur et écho intégré.
 
-Sirène dub LV2 monophonique avec MIDI, balayage de hauteur et écho intégré. [English](README.md)
+![Dub Siren dans Carla](dub-siren_in_carla.png)
 
 ## Installation
 

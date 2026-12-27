@@ -1,8 +1,10 @@
+[Français](README.fr.md)
+
 # Dub Siren
 
-![Dub Siren in Carla](dub-siren_in_carla.png)
+Monophonic LV2 dub siren with MIDI, pitch sweep and built-in echo.
 
-Monophonic LV2 dub siren with MIDI, pitch sweep and built-in echo. [Français](README.fr.md)
+![Dub Siren in Carla](dub-siren_in_carla.png)
 
 ## Install
 
