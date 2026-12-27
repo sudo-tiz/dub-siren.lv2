@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential pkg-config lv2-dev lilv-utils
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential pkg-config lv2-dev lilv-utils sordi
       - name: Build
         run: make
       - name: Validate LV2 metadata
