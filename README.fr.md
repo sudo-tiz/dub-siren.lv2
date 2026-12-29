@@ -28,7 +28,8 @@ Actualiser les plugins et charger Dub Siren sur une piste instrument.
 
 - **Siren On** fait sonner la sirène jusqu’à sa désactivation.
 - **Siren Trigger** la fait sonner tant que la commande est active. L’associer à un bouton MIDI momentané qui envoie 1 à l’appui et 0 au relâchement. L’hôte peut l’afficher comme un interrupteur.
-- Les notes MIDI jouent indépendamment de ces commandes. Le relâchement et l’écho continuent après la désactivation.
+- **Siren Note** règle la note de base de ces deux commandes, de 0 à 127 (69 = La 440 Hz). Le balayage de hauteur s’ajoute à cette note.
+- Les notes MIDI gardent leur propre hauteur et prennent la priorité tant qu’elles sont maintenues. Le relâchement et l’écho continuent après la désactivation.
 
 La sortie peut aussi alimenter un envoi Dub Echo séparé.
 

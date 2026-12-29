@@ -107,6 +107,38 @@ main(void)
   render_note(descriptor, instance, &midi.sequence, output, 512);
   assert(render_note(descriptor, instance, &empty, output, 512) == 0.0f);
 
+  // Siren controls use their selected pitch; MIDI takes priority until note-off.
+  float trigger_note = 57.0f;
+  range = 0.0f;
+  descriptor->connect_port(instance, PORT_TRIGGER_NOTE, &trigger_note);
+  descriptor->activate(instance);
+  trigger = 1.0f;
+  midi.message[0] = LV2_MIDI_MSG_NOTE_ON;
+  midi.event.time.frames = 256;
+  render_note(descriptor, instance, &midi.sequence, output, 512);
+  DubSiren* siren = (DubSiren*)instance;
+  assert(fabsf(siren->note_hz - 440.0f) < 0.01f);
+  assert(fabsf(siren->osc_phase - fmodf((220.0f + 440.0f) * 256.0f / 48000.0f, 1.0f)) < 0.001f);
+
+  trigger_note = 45.0f;
+  render_note(descriptor, instance, &empty, output, 512);
+  assert(fabsf(siren->note_hz - 440.0f) < 0.01f);
+  midi.message[0] = LV2_MIDI_MSG_NOTE_OFF;
+  render_note(descriptor, instance, &midi.sequence, output, 512);
+  assert(fabsf(siren->note_hz - 110.0f) < 0.01f);
+
+  trigger = 0.0f;
+  enabled = 1.0f;
+  trigger_note = 69.0f;
+  render_note(descriptor, instance, &empty, output, 512);
+  assert(fabsf(siren->note_hz - 440.0f) < 0.01f);
+  trigger_note = 200.0f;
+  render_note(descriptor, instance, &empty, output, 512);
+  assert(fabsf(siren->note_hz - 440.0f * exp2f(58.0f / 12.0f)) < 0.1f);
+  trigger_note = NAN;
+  render_note(descriptor, instance, &empty, output, 512);
+  assert(fabsf(siren->note_hz - 440.0f) < 0.01f);
+
   descriptor->cleanup(instance);
   return 0;
 }

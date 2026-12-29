@@ -28,7 +28,8 @@ Rescan plugins and load Dub Siren on an instrument track.
 
 - **Siren On** sounds continuously until switched off.
 - **Siren Trigger** sounds while active. Map it to a momentary MIDI button sending 1 on press and 0 on release. The host may display it as a switch.
-- MIDI notes play independently of these controls. Release and echo continue after deactivation.
+- **Siren Note** sets the base note for both controls, from 0 to 127 (69 = A 440 Hz). The pitch sweep is added above this note.
+- MIDI notes use their own pitch and take priority while held. Release and echo continue after deactivation.
 
 The output can also feed a separate Dub Echo send.
 

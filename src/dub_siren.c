@@ -27,7 +27,8 @@ enum {
   PORT_WET,
   PORT_LEVEL,
   PORT_ENABLED,
-  PORT_TRIGGER
+  PORT_TRIGGER,
+  PORT_TRIGGER_NOTE
 };
 
 typedef struct {
@@ -44,6 +45,7 @@ typedef struct {
   const float* level;
   const float* enabled;
   const float* trigger;
+  const float* trigger_note;
   float* delay_buffer;
   uint32_t delay_size;
   uint32_t delay_pos;
@@ -229,6 +231,7 @@ connect_port(LV2_Handle instance, uint32_t port, void* data)
   case PORT_LEVEL: self->level = (const float*)data; break;
   case PORT_ENABLED: self->enabled = (const float*)data; break;
   case PORT_TRIGGER: self->trigger = (const float*)data; break;
+  case PORT_TRIGGER_NOTE: self->trigger_note = (const float*)data; break;
   }
 }
 
@@ -273,6 +276,8 @@ note_event(DubSiren* self, const LV2_Atom_Event* event)
              msg[1] == self->note) {
     self->midi_held = 0;
     if (self->enabled_state || self->trigger_held) {
+      const float note = roundf(control(self->trigger_note, 69.0f, 0.0f, 127.0f));
+      self->note_hz = 440.0f * exp2f((note - 69.0f) / 12.0f);
       self->velocity = 1.0f;
     }
   }
@@ -299,9 +304,12 @@ run(LV2_Handle instance, uint32_t n_samples)
   const float level = control(self->level, 0.8f, 0.0f, 1.0f);
   const bool enabled = control(self->enabled, 0.0f, 0.0f, 1.0f) >= 0.5f;
   const bool trigger = control(self->trigger, 0.0f, 0.0f, 1.0f) >= 0.5f;
-  if (!self->midi_held && ((enabled && !self->enabled_state) ||
-                           (trigger && !self->trigger_held))) {
-    self->velocity = 1.0f;
+  if (!self->midi_held && (enabled || trigger)) {
+    const float note = roundf(control(self->trigger_note, 69.0f, 0.0f, 127.0f));
+    self->note_hz = 440.0f * exp2f((note - 69.0f) / 12.0f);
+    if ((enabled && !self->enabled_state) || (trigger && !self->trigger_held)) {
+      self->velocity = 1.0f;
+    }
   }
   self->enabled_state = enabled;
   self->trigger_held = trigger;
