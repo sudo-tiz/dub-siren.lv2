@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 @prefix lv2:  <http://lv2plug.in/ns/lv2core#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix urid: <http://lv2plug.in/ns/ext/urid#> .
 
@@ -7,3 +8,14 @@
     a lv2:Plugin ;
     lv2:binary <dub_siren.so> ;
     rdfs:seeAlso <dub-siren.ttl> .
+
+<urn:lv2-plugins:dub-siren:preset:classic-dub>
+    a pset:Preset ; lv2:appliesTo <urn:dub-siren:plugin> ; rdfs:seeAlso <presets.ttl> .
+<urn:lv2-plugins:dub-siren:preset:deep-sweep>
+    a pset:Preset ; lv2:appliesTo <urn:dub-siren:plugin> ; rdfs:seeAlso <presets.ttl> .
+<urn:lv2-plugins:dub-siren:preset:space-laser>
+    a pset:Preset ; lv2:appliesTo <urn:dub-siren:plugin> ; rdfs:seeAlso <presets.ttl> .
+<urn:lv2-plugins:dub-siren:preset:police-wail>
+    a pset:Preset ; lv2:appliesTo <urn:dub-siren:plugin> ; rdfs:seeAlso <presets.ttl> .
+<urn:lv2-plugins:dub-siren:preset:square-alarm>
+    a pset:Preset ; lv2:appliesTo <urn:dub-siren:plugin> ; rdfs:seeAlso <presets.ttl> .

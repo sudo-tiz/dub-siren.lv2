@@ -31,6 +31,10 @@ Actualiser les plugins et charger Dub Siren sur une piste instrument.
 - **Siren Note** règle la note de base de ces deux commandes, de 0 à 127 (69 = La 440 Hz). Le balayage de hauteur s’ajoute à cette note.
 - Les notes MIDI gardent leur propre hauteur et prennent la priorité tant qu’elles sont maintenues. Le relâchement et l’écho continuent après la désactivation.
 
+### Presets
+
+Sélectionner un preset dans l’hôte (par exemple Carla ou Ardour) : **Classic Dub**, **Deep Sweep**, **Space Laser**, **Police Wail** ou **Square Alarm**. Ils modifient le son et la note de base sans activer la sirène ; utiliser **Siren Trigger**, **Siren On** ou un clavier MIDI pour la jouer. La hauteur continue à balayer au-dessus de la note choisie.
+
 La sortie peut aussi alimenter un envoi Dub Echo séparé.
 
 Licence : GPL-3.0-only. Voir [LICENSE](LICENSE).

@@ -5,7 +5,7 @@ LV2DIR ?= $(HOME)/.lv2
 BUNDLE = build/dub-siren.lv2
 
 .PHONY: all check install clean
-all: $(BUNDLE)/dub_siren.so $(BUNDLE)/manifest.ttl $(BUNDLE)/dub-siren.ttl $(BUNDLE)/LICENSE
+all: $(BUNDLE)/dub_siren.so $(BUNDLE)/manifest.ttl $(BUNDLE)/dub-siren.ttl $(BUNDLE)/presets.ttl $(BUNDLE)/LICENSE
 
 $(BUNDLE):
 	mkdir -p $@
@@ -17,6 +17,9 @@ $(BUNDLE)/manifest.ttl: dub-siren.lv2/manifest.ttl | $(BUNDLE)
 	cp $< $@
 
 $(BUNDLE)/dub-siren.ttl: dub-siren.lv2/dub-siren.ttl | $(BUNDLE)
+	cp $< $@
+
+$(BUNDLE)/presets.ttl: dub-siren.lv2/presets.ttl | $(BUNDLE)
 	cp $< $@
 
 $(BUNDLE)/LICENSE: LICENSE | $(BUNDLE)
